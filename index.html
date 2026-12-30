@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STICKMAN ARCADE • 5th Grade Coding Showdown!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Press Start 2P (arcade marquee), VT323 (CRT terminal), Space Grotesk (crisp readable UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --neon-pink: #ff2e97;
+            --neon-cyan: #00f5ff;
+            --neon-lime: #39ff14;
+            --neon-yellow: #ffe600;
+            --neon-orange: #ff7b00;
+            --neon-purple: #bf00ff;
+            --bg-deep: #0b021a;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-deep);
+            color: #f8fafc;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        .font-crt {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Retro Starry Sky & Synthwave Perspective Grid */
+        .arcade-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(191, 0, 255, 0.28) 0%, transparent 40%),
+                radial-gradient(circle at 80% 15%, rgba(0, 245, 255, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(255, 46, 151, 0.25) 0%, transparent 50%),
+                linear-gradient(180deg, #070112 0%, #14042e 55%, #1d0638 100%);
+        }
+
+        .synth-grid {
+            position: fixed;
+            bottom: 0;
+            left: -50%;
+            width: 200%;
+            height: 48vh;
+            z-index: -1;
+            background-image:
+                linear-gradient(to right, rgba(255, 46, 151, 0.28) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 245, 255, 0.28) 1px, transparent 1px);
+            background-size: 56px 36px;
+            transform: perspective(360px) rotateX(62deg);
+            transform-origin: bottom center;
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 15%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 15%, transparent 100%);
+            animation: gridScroll 6s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gridScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 36px; }
+        }
+
+        /* Subtle CRT Scanline Overlay (light so text stays crisp) */
+        .crt-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0) 0px,
+                rgba(255, 255, 255, 0) 2px,
+                rgba(0, 0, 0, 0.09) 3px
+            );
+        }
+
+        /* Twinkling Stars */
+        .stars {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background-image:
+                radial-gradient(2px 2px at 10% 18%, #fff, transparent),
+                radial-gradient(2px 2px at 26% 8%, #00f5ff, transparent),
+                radial-gradient(1.5px 1.5px at 42% 24%, #ffe600, transparent),
+                radial-gradient(2px 2px at 65% 12%, #ff2e97, transparent),
+                radial-gradient(1.5px 1.5px at 78% 28%, #fff, transparent),
+                radial-gradient(2px 2px at 90% 16%, #39ff14, transparent),
+                radial-gradient(1.5px 1.5px at 15% 42%, #ff2e97, transparent),
+                radial-gradient(2px 2px at 85% 45%, #00f5ff, transparent),
+                radial-gradient(1.5px 1.5px at 54% 38%, #fff, transparent);
+            animation: twinkle 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.55; }
+            100% { opacity: 1; }
+        }
+
+        /* Neon Text Glows */
+        .neon-title {
+            color: #fff;
+            text-shadow:
+                0 0 8px var(--neon-pink),
+                0 0 18px var(--neon-pink),
+                0 0 36px var(--neon-purple),
+                4px 4px 0px #2b0648;
+        }
+
+        .neon-cyan-text {
+            text-shadow: 0 0 8px rgba(0, 245, 255, 0.8), 0 0 16px rgba(0, 245, 255, 0.4);
+        }
+
+        .neon-yellow-text {
+            text-shadow: 0 0 8px rgba(255, 230, 0, 0.8), 0 0 16px rgba(255, 230, 0, 0.35);
+        }
+
+        /* Blinking Press Start */
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.25; }
+        }
+        .animate-blink {
+            animation: blink 1.1s step-end infinite;
+        }
+
+        /* Floating Pixel Graphic */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatY 2.8s ease-in-out infinite;
+        }
+
+        /* Arcade Cabinet Card Styling */
+        .cabinet-card {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .cabinet-card:hover {
+            transform: translateY(-6px) scale(1.03);
+        }
+
+        /* Random Pick Highlight Pulse */
+        @keyframes jackpotPulse {
+            0%, 100% {
+                transform: scale(1.06);
+                box-shadow: 0 0 0 4px #ffe600, 0 0 32px #ff2e97, 0 0 56px #00f5ff;
+            }
+            50% {
+                transform: scale(1.02);
+                box-shadow: 0 0 0 4px #00f5ff, 0 0 24px #ffe600, 0 0 40px #39ff14;
+            }
+        }
+        .jackpot-highlight {
+            animation: jackpotPulse 0.7s ease-in-out infinite;
+            z-index: 20;
+            position: relative;
+        }
+
+        /* Active Filter Tab */
+        .filter-tab.active {
+            background: #ff2e97;
+            color: #ffffff;
+            border-color: #ffe600;
+            box-shadow: 0 0 16px rgba(255, 46, 151, 0.75);
+        }
+    </style>
+</head>
+<body class="pb-16">
+    <!-- Background Layers -->
+    <div class="arcade-bg"></div>
+    <div class="stars"></div>
+    <div class="synth-grid"></div>
+    <div class="crt-overlay"></div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 pt-6 sm:pt-10">
+
+        <!-- Top Arcade Utility Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div class="inline-flex items-center gap-2 bg-black/50 border-2 border-cyan-400/70 rounded-full px-4 py-1.5 backdrop-blur-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-lime-400 animate-ping"></span>
+                <span class="font-crt text-xl text-cyan-300 tracking-wider">MALL ARCADE • EST. 1985</span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <button
+                    id="sound-toggle"
+                    onclick="toggleSound()"
+                    class="font-pixel text-[10px] sm:text-xs bg-indigo-950/90 hover:bg-indigo-900 border-2 border-lime-400 text-lime-300 px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-[0_0_12px_rgba(57,255,20,0.35)]"
+                    aria-label="Toggle arcade sound effects"
+                >
+                    <span id="sound-icon">🔇</span>
+                    <span id="sound-label">SFX: OFF</span>
+                </button>
+
+                <button
+                    id="surprise-btn"
+                    onclick="pickRandomCabinet()"
+                    class="font-pixel text-[10px] sm:text-xs bg-gradient-to-r from-yellow-400 via-orange-400 to-pink-500 hover:brightness-110 text-slate-950 border-2 border-white px-4 py-2.5 rounded-xl transition transform hover:scale-105 shadow-[0_0_18px_rgba(255,230,0,0.55)] cursor-pointer"
+                >
+                    🎲 SURPRISE ME!
+                </button>
+            </div>
+        </div>
+
+        <!-- Glowing Neon Marquee Header -->
+        <header class="relative bg-[#120429]/90 border-4 border-pink-500 rounded-3xl p-6 sm:p-10 text-center shadow-[0_0_40px_rgba(255,46,151,0.45),inset_0_0_24px_rgba(0,245,255,0.2)] mb-8 overflow-hidden">
+            <!-- Corner Lights -->
+            <div class="absolute top-3 left-3 w-3 h-3 rounded-full bg-yellow-300 shadow-[0_0_10px_#ffe600]"></div>
+            <div class="absolute top-3 right-3 w-3 h-3 rounded-full bg-cyan-300 shadow-[0_0_10px_#00f5ff]"></div>
+            <div class="absolute bottom-3 left-3 w-3 h-3 rounded-full bg-lime-400 shadow-[0_0_10px_#39ff14]"></div>
+            <div class="absolute bottom-3 right-3 w-3 h-3 rounded-full bg-pink-400 shadow-[0_0_10px_#ff2e97]"></div>
+
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+                <!-- Left Floating Pixel Stickman SVG -->
+                <div class="animate-float hidden sm:block">
+                    <svg width="68" height="68" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" class="drop-shadow-[0_0_10px_#00f5ff]">
+                        <!-- Head -->
+                        <rect x="6" y="1" width="4" height="4" fill="#00f5ff"/>
+                        <rect x="7" y="2" width="1" height="1" fill="#0b021a"/>
+                        <rect x="9" y="2" width="1" height="1" fill="#0b021a"/>
+                        <!-- Body -->
+                        <rect x="7" y="5" width="2" height="5" fill="#ffe600"/>
+                        <!-- Arms (Waving) -->
+                        <rect x="4" y="5" width="3" height="1" fill="#ff2e97"/>
+                        <rect x="3" y="3" width="1" height="2" fill="#ff2e97"/>
+                        <rect x="9" y="6" width="3" height="1" fill="#ff2e97"/>
+                        <rect x="12" y="4" width="1" height="2" fill="#ff2e97"/>
+                        <!-- Legs -->
+                        <rect x="6" y="10" width="1" height="3" fill="#39ff14"/>
+                        <rect x="5" y="13" width="1" height="2" fill="#39ff14"/>
+                        <rect x="9" y="10" width="1" height="3" fill="#39ff14"/>
+                        <rect x="10" y="13" width="1" height="2" fill="#39ff14"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="inline-block bg-yellow-400/15 border-2 border-yellow-300 text-yellow-300 font-pixel text-[10px] sm:text-xs px-4 py-1.5 rounded-full mb-4 animate-blink">
+                        ★ PRESS START ★
+                    </div>
+                    <h1 class="font-pixel text-2xl sm:text-4xl lg:text-5xl leading-tight neon-title tracking-wide">
+                        STICKMAN ARCADE
+                    </h1>
+                    <p class="font-crt text-2xl sm:text-3xl text-cyan-300 neon-cyan-text mt-3 tracking-wide">
+                        5th Grade Coding Showdown • Insert Coin to Play!
+                    </p>
+                </div>
+
+                <!-- Right Floating Pixel Joystick SVG -->
+                <div class="animate-float hidden sm:block" style="animation-delay: 0.7s;">
+                    <svg width="68" height="68" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" class="drop-shadow-[0_0_10px_#ff2e97]">
+                        <!-- Ball Top -->
+                        <rect x="5" y="1" width="4" height="4" fill="#ff2e97"/>
+                        <rect x="6" y="2" width="1" height="1" fill="#ffffff"/>
+                        <!-- Stick -->
+                        <rect x="6" y="5" width="2" height="4" fill="#cbd5e1"/>
+                        <!-- Base -->
+                        <rect x="2" y="9" width="12" height="5" fill="#4f46e5"/>
+                        <rect x="3" y="8" width="10" height="1" fill="#818cf8"/>
+                        <rect x="2" y="13" width="12" height="1" fill="#1e1b4b"/>
+                        <!-- Arcade Buttons -->
+                        <rect x="10" y="10" width="2" height="2" fill="#ffe600"/>
+                        <rect x="4" y="10" width="2" height="2" fill="#39ff14"/>
+                    </svg>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quick Filter Tabs -->
+        <nav aria-label="Filter arcade zones" class="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-8">
+            <button data-filter="all" onclick="filterZone('all', this)" class="filter-tab active font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl border-2 border-cyan-400/60 bg-indigo-950/80 text-cyan-100 hover:border-yellow-300 transition cursor-pointer">
+                🕹️ ALL ARCADES
+            </button>
+            <button data-filter="kapij" onclick="filterZone('kapij', this)" class="filter-tab font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl border-2 border-cyan-400/60 bg-indigo-950/80 text-cyan-100 hover:border-cyan-300 transition cursor-pointer">
+                ⚡ KAPIJ
+            </button>
+            <button data-filter="mccarthy-watkins" onclick="filterZone('mccarthy-watkins', this)" class="filter-tab font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl border-2 border-pink-400/60 bg-indigo-950/80 text-pink-100 hover:border-pink-300 transition cursor-pointer">
+                🌟 MCCARTHY-WATKINS
+            </button>
+            <button data-filter="ricciardi" onclick="filterZone('ricciardi', this)" class="filter-tab font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl border-2 border-lime-400/60 bg-indigo-950/80 text-lime-100 hover:border-lime-300 transition cursor-pointer">
+                👾 RICCIARDI
+            </button>
+            <button data-filter="rizzo" onclick="filterZone('rizzo', this)" class="filter-tab font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl border-2 border-orange-400/60 bg-indigo-950/80 text-orange-100 hover:border-orange-300 transition cursor-pointer">
+                🔥 RIZZO
+            </button>
+        </nav>
+
+        <!-- Featured Toast for Random Pick -->
+        <div id="random-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-black/95 border-4 border-yellow-300 text-yellow-200 px-6 py-4 rounded-2xl shadow-[0_0_30px_rgba(255,230,0,0.6)] flex flex-col sm:flex-row items-center gap-3 max-w-[92vw]">
+            <span class="font-pixel text-xs text-center sm:text-left" id="random-toast-text">🎯 PLAYER 1 CHOSE: ...</span>
+            <a id="random-toast-link" href="#" class="font-pixel text-[10px] bg-pink-500 hover:bg-pink-400 text-white px-4 py-2 rounded-lg border-2 border-white whitespace-nowrap transition">
+                PLAY NOW ▶
+            </a>
+        </div>
+
+        <!-- STARTER CABINET: Baseline -->
+        <section class="arcade-zone mb-10" data-zone="baseline">
+            <div class="cabinet-card bg-gradient-to-r from-[#220a44]/95 via-[#180c3b]/95 to-[#2b0947]/95 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 shadow-[0_0_30px_rgba(255,230,0,0.3)] flex flex-col md:flex-row items-center justify-between gap-6" data-cabinet-name="Baseline Starter Cabinet">
+                <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+                    <div class="w-20 h-20 rounded-2xl bg-yellow-400/20 border-4 border-yellow-300 flex items-center justify-center text-4xl shadow-[0_0_20px_rgba(255,230,0,0.45)] shrink-0">
+                        🕹️
+                    </div>
+                    <div>
+                        <div class="inline-block font-pixel text-[10px] bg-yellow-400 text-slate-950 px-3 py-1 rounded-full mb-2">
+                            STARTER CABINET • ORIGINAL DEMO
+                        </div>
+                        <h2 class="font-pixel text-lg sm:text-2xl text-yellow-300 neon-yellow-text">
+                            BASELINE STICKMAN
+                        </h2>
+                        <p class="font-crt text-2xl text-indigo-200 mt-1">
+                            See where the adventure began before teams leveled it up!
+                        </p>
+                    </div>
+                </div>
+                <a
+                    href="baseline/Stickman.html"
+                    onmouseenter="playHoverSound()"
+                    onclick="playCoinSound()"
+                    class="w-full md:w-auto font-pixel text-xs sm:text-sm bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-7 py-4 rounded-2xl border-4 border-white shadow-[0_0_20px_rgba(255,230,0,0.65)] text-center transition transform hover:scale-105 shrink-0"
+                >
+                    PLAY DEMO ▶
+                </a>
+            </div>
+        </section>
+
+        <!-- Arcade Aisles Container (Populated by JS) -->
+        <main id="arcade-zones" class="space-y-10">
+            <!-- Zones are rendered dynamically for clean, maintainable code -->
+        </main>
+
+        <!-- Retro Footer -->
+        <footer class="mt-14 text-center">
+            <div class="inline-block bg-black/50 border-2 border-purple-500/60 rounded-2xl px-6 py-4 backdrop-blur-sm">
+                <p class="font-pixel text-[10px] sm:text-xs text-pink-300 mb-2">
+                    HIGH SCORE: 5TH GRADE CODERS = 999,999
+                </p>
+                <p class="font-crt text-xl text-cyan-200/90">
+                    © 2026 Stickman Arcade • Powered by Imagination &amp; Neon Light
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Exact repository directory structure data
+        const ARCADE_ZONES = [
+            {
+                id: 'kapij',
+                title: 'KAPIJ ARCADE',
+                subtitle: 'Aisle 01 • Electric Cyan Zone',
+                icon: '⚡',
+                borderClass: 'border-cyan-400',
+                shadowClass: 'shadow-[0_0_30px_rgba(0,245,255,0.28)]',
+                titleColor: 'text-cyan-300',
+                badgeBg: 'bg-cyan-400 text-slate-950',
+                masterGradient: 'from-cyan-500/30 to-blue-600/30 border-cyan-300',
+                cardBorder: 'border-cyan-400/70 hover:border-yellow-300',
+                btnClass: 'bg-cyan-400 hover:bg-cyan-300 text-slate-950',
+                teams: [
+                    { label: 'MASTER', icon: '👑', path: 'kapij/master/Stickman.html', isMaster: true, tag: 'BOSS CABINET' },
+                    { label: 'TEAM 1', icon: '🎮', path: 'kapij/team1/Stickman.html' },
+                    { label: 'TEAM 2', icon: '⭐', path: 'kapij/team2/Stickman.html' },
+                    { label: 'TEAM 3', icon: '🚀', path: 'kapij/team3/Stickman.html' },
+                    { label: 'TEAM 4', icon: '⚡', path: 'kapij/team4/Stickman.html' },
+                    { label: 'TEAM 5', icon: '🏆', path: 'kapij/team5/Stickman.html' }
+                ]
+            },
+            {
+                id: 'mccarthy-watkins',
+                title: 'MCCARTHY-WATKINS',
+                subtitle: 'Aisle 02 • Hot Pink Zone',
+                icon: '🌟',
+                borderClass: 'border-pink-500',
+                shadowClass: 'shadow-[0_0_30px_rgba(255,46,151,0.3)]',
+                titleColor: 'text-pink-300',
+                badgeBg: 'bg-pink-500 text-white',
+                masterGradient: 'from-pink-500/30 to-purple-600/30 border-pink-300',
+                cardBorder: 'border-pink-400/70 hover:border-yellow-300',
+                btnClass: 'bg-pink-500 hover:bg-pink-400 text-white',
+                teams: [
+                    { label: 'MASTER', icon: '👑', path: 'mccarthy-watkins/master/Stickman.html', isMaster: true, tag: 'BOSS CABINET' },
+                    { label: 'TEAM 1', icon: '🕹️', path: 'mccarthy-watkins/team1/Stickman.html' },
+                    { label: 'TEAM 2', icon: '💖', path: 'mccarthy-watkins/team2/Stickman.html' },
+                    { label: 'TEAM 3', icon: '🌟', path: 'mccarthy-watkins/team3/Stickman.html' },
+                    { label: 'TEAM 4', icon: '🎯', path: 'mccarthy-watkins/team4/Stickman.html' },
+                    { label: 'TEAM 5', icon: '🏆', path: 'mccarthy-watkins/team5/Stickman.html' }
+                ]
+            },
+            {
+                id: 'ricciardi',
+                title: 'RICCIARDI ARCADE',
+                subtitle: 'Aisle 03 • Laser Lime Zone',
+                icon: '👾',
+                borderClass: 'border-lime-400',
+                shadowClass: 'shadow-[0_0_30px_rgba(57,255,20,0.26)]',
+                titleColor: 'text-lime-300',
+                badgeBg: 'bg-lime-400 text-slate-950',
+                masterGradient: 'from-lime-500/25 to-emerald-600/30 border-lime-300',
+                cardBorder: 'border-lime-400/70 hover:border-yellow-300',
+                btnClass: 'bg-lime-400 hover:bg-lime-300 text-slate-950',
+                teams: [
+                    { label: 'MASTER', icon: '👑', path: 'ricciardi/master/Stickman.html', isMaster: true, tag: 'BOSS CABINET' },
+                    { label: 'TEAM 1', icon: '👾', path: 'ricciardi/team1/Stickman.html' },
+                    { label: 'TEAM 2', icon: '🔋', path: 'ricciardi/team2/Stickman.html' },
+                    { label: 'TEAM 3', icon: '🛸', path: 'ricciardi/team3/Stickman.html' },
+                    { label: 'TEAM 4', icon: '⚡', path: 'ricciardi/team4/Stickman.html' },
+                    { label: 'TEAM 5', icon: '🏆', path: 'ricciardi/team5/Stickman.html' }
+                ]
+            },
+            {
+                id: 'rizzo',
+                title: 'RIZZO ARCADE',
+                subtitle: 'Aisle 04 • Arcade Orange Zone',
+                icon: '🔥',
+                borderClass: 'border-orange-400',
+                shadowClass: 'shadow-[0_0_30px_rgba(255,123,0,0.28)]',
+                titleColor: 'text-orange-300',
+                badgeBg: 'bg-orange-400 text-slate-950',
+                masterGradient: 'from-orange-500/30 to-red-600/30 border-orange-300',
+                cardBorder: 'border-orange-400/70 hover:border-yellow-300',
+                btnClass: 'bg-orange-400 hover:bg-orange-300 text-slate-950',
+                teams: [
+                    { label: 'MASTER', icon: '👑', path: 'rizzo/master/Stickman.html', isMaster: true, tag: 'BOSS CABINET' },
+                    { label: 'TEAM 1', icon: '🔥', path: 'rizzo/team1/Stickman.html' },
+                    { label: 'TEAM 2', icon: '🚀', path: 'rizzo/team2/Stickman.html' },
+                    { label: 'TEAM 3', icon: '⭐', path: 'rizzo/team3/Stickman.html' },
+                    { label: 'TEAM 4', icon: '🎮', path: 'rizzo/team4/Stickman.html' },
+                    { label: 'TEAM 5', icon: '🏆', path: 'rizzo/team5/Stickman.html' }
+                ]
+            }
+        ];
+
+        // Render all arcade zones
+        function renderZones() {
+            const container = document.getElementById('arcade-zones');
+            container.innerHTML = ARCADE_ZONES.map(zone => {
+                const master = zone.teams.find(t => t.isMaster);
+                const subTeams = zone.teams.filter(t => !t.isMaster);
+
+                return `
+                <section class="arcade-zone bg-[#120429]/88 backdrop-blur-md border-4 ${zone.borderClass} rounded-3xl p-5 sm:p-8 ${zone.shadowClass}" data-zone="${zone.id}">
+                    <!-- Zone Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b-2 border-white/15">
+                        <div class="flex items-center gap-3.5">
+                            <span class="text-3xl sm:text-4xl bg-black/50 border-2 ${zone.borderClass} rounded-2xl w-14 h-14 flex items-center justify-center">
+                                ${zone.icon}
+                            </span>
+                            <div>
+                                <h2 class="font-pixel text-base sm:text-2xl ${zone.titleColor}">
+                                    ${zone.title}
+                                </h2>
+                                <p class="font-crt text-2xl text-slate-300 mt-0.5">${zone.subtitle}</p>
+                            </div>
+                        </div>
+                        <span class="font-pixel text-[9px] px-3 py-1.5 rounded-full ${zone.badgeBg}">
+                            6 CABINETS
+                        </span>
+                    </div>
+
+                    <!-- Prominent Master Cabinet -->
+                    <a
+                        href="${master.path}"
+                        data-cabinet-name="${zone.title} - ${master.label}"
+                        data-cabinet-path="${master.path}"
+                        onmouseenter="playHoverSound()"
+                        onclick="playCoinSound()"
+                        class="cabinet-card block mb-5 bg-gradient-to-r ${zone.masterGradient} border-4 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 hover:shadow-[0_0_24px_rgba(255,230,0,0.45)]"
+                    >
+                        <div class="flex items-center gap-4 text-center sm:text-left">
+                            <span class="text-4xl">${master.icon}</span>
+                            <div>
+                                <div class="inline-block font-pixel text-[9px] bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full mb-1.5">
+                                    ★ ${master.tag} ★
+                                </div>
+                                <h3 class="font-pixel text-sm sm:text-lg text-white">
+                                    ${zone.id.toUpperCase()} MASTER
+                                </h3>
+                                <p class="font-crt text-xl text-white/80">${master.path}</p>
+                            </div>
+                        </div>
+                        <span class="font-pixel text-[10px] sm:text-xs bg-white text-slate-950 px-5 py-3 rounded-xl border-2 border-yellow-300 shadow shrink-0">
+                            PLAY ▶
+                        </span>
+                    </a>
+
+                    <!-- Team 1 - Team 5 Cabinets -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        ${subTeams.map(team => `
+                            <a
+                                href="${team.path}"
+                                data-cabinet-name="${zone.title} - ${team.label}"
+                                data-cabinet-path="${team.path}"
+                                onmouseenter="playHoverSound()"
+                                onclick="playCoinSound()"
+                                class="cabinet-card bg-[#0b021a]/90 border-2 ${zone.cardBorder} rounded-2xl p-4 flex flex-col items-center text-center justify-between gap-3 hover:bg-[#190736]"
+                            >
+                                <div class="text-3xl mt-1">${team.icon}</div>
+                                <div>
+                                    <h3 class="font-pixel text-xs text-white mb-1">${team.label}</h3>
+                                    <p class="font-crt text-lg text-slate-300/80 break-all leading-tight">
+                                        ${team.path}
+                                    </p>
+                                </div>
+                                <span class="w-full font-pixel text-[10px] ${zone.btnClass} py-2.5 rounded-xl border border-white/60 transition">
+                                    PLAY ▶
+                                </span>
+                            </a>
+                        `).join('')}
+                    </div>
+                </section>
+                `;
+            }).join('');
+        }
+
+        // Filter Tabs Logic
+        function filterZone(zoneId, buttonEl) {
+            playHoverSound();
+            document.querySelectorAll('.filter-tab').forEach(btn => btn.classList.remove('active'));
+            buttonEl.classList.add('active');
+
+            document.querySelectorAll('.arcade-zone').forEach(section => {
+                const sectionZone = section.getAttribute('data-zone');
+                if (zoneId === 'all' || sectionZone === 'baseline' || sectionZone === zoneId) {
+                    section.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+        }
+
+        // "SURPRISE ME!" Random Cabinet Picker
+        let toastTimer = null;
+        function pickRandomCabinet() {
+            playCoinSound();
+            // Clear previous highlights
+            document.querySelectorAll('.jackpot-highlight').forEach(el => el.classList.remove('jackpot-highlight'));
+
+            // Make sure all zones are visible before picking
+            const allTab = document.querySelector('.filter-tab[data-filter="all"]');
+            if (allTab && !allTab.classList.contains('active')) {
+                filterZone('all', allTab);
+            }
+
+            const allCabinets = Array.from(document.querySelectorAll('[data-cabinet-path]'));
+            if (!allCabinets.length) return;
+
+            const chosen = allCabinets[Math.floor(Math.random() * allCabinets.length)];
+            chosen.classList.add('jackpot-highlight');
+            chosen.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const name = chosen.getAttribute('data-cabinet-name');
+            const path = chosen.getAttribute('data-cabinet-path');
+
+            const toast = document.getElementById('random-toast');
+            document.getElementById('random-toast-text').textContent = `🎯 PICKED: ${name}`;
+            document.getElementById('random-toast-link').setAttribute('href', path);
+            toast.classList.remove('hidden');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                chosen.classList.remove('jackpot-highlight');
+                toast.classList.add('hidden');
+            }, 6000);
+        }
+
+        // Optional Retro 8-bit Sound Effects (Web Audio API - no external files!)
+        let sfxEnabled = false;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            return audioCtx;
+        }
+
+        function toggleSound() {
+            sfxEnabled = !sfxEnabled;
+            document.getElementById('sound-icon').textContent = sfxEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+            if (sfxEnabled) playCoinSound();
+        }
+
+        function playTone(freq, duration, type = 'square', volume = 0.04, delay = 0) {
+            if (!sfxEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+            gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + duration);
+        }
+
+        function playHoverSound() {
+            playTone(520, 0.06, 'square', 0.025);
+        }
+
+        function playCoinSound() {
+            playTone(987.77, 0.08, 'square', 0.04, 0);
+            playTone(1318.51, 0.18, 'square', 0.04, 0.07);
+        }
+
+        // Initialize arcade on load
+        renderZones();
+    </script>
+</body>
+</html>
